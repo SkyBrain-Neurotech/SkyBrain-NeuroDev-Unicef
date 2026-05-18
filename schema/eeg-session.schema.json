@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SkyBrain-Neurotech/SkyBrain-NeuroDev-Unicef/schema/eeg-session.schema.json",
+  "title": "EEG Session",
+  "description": "A single NeuroDev screening session for one child. Contains acquisition metadata, QC results, and the five computed biomarkers. Raw EEG samples are referenced by URI, not embedded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "session_id",
+    "child_id",
+    "site_id",
+    "operator_id",
+    "consent_id",
+    "session_type",
+    "started_at",
+    "duration_seconds",
+    "device",
+    "qc",
+    "biomarkers"
+  ],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "child_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "References child-profile.schema.json"
+    },
+    "site_id": {
+      "type": "string"
+    },
+    "classroom_id": {
+      "type": "string"
+    },
+    "operator_id": {
+      "type": "string",
+      "description": "Identifier of the trained operator running the session."
+    },
+    "consent_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "References consent-event.schema.json. The session is invalid if this consent is revoked or expired at session start."
+    },
+    "wellness_log_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "References the wellness-log captured immediately before the session."
+    },
+    "session_type": {
+      "type": "string",
+      "description": "Implementer-defined session category. Defaults: baseline | learning-session | story-time | play-activity | creative-activity | assessment."
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3600,
+      "description": "Actual recorded duration in seconds."
+    },
+    "aborted": {
+      "type": "boolean",
+      "default": false,
+      "description": "True if the session was stopped early by the operator or due to refusal/distress."
+    },
+    "abort_reason": {
+      "type": "string",
+      "enum": ["child_refusal", "child_distress", "device_disconnect", "operator_choice", "other"]
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "sampling_rate_hz", "channel_names"],
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "Device model identifier, e.g. 'brainbit-flex', 'muse-2', 'cyton-8'."
+        },
+        "firmware_version": { "type": "string" },
+        "sampling_rate_hz": { "type": "number", "minimum": 100, "maximum": 2000 },
+        "channel_names": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "10-20 channel labels in the order they appear in the raw data. Example: ['T3','T4','O1','O2']."
+        },
+        "reference": {
+          "type": "string",
+          "enum": ["linked_mastoid", "single_mastoid_a1", "single_mastoid_a2", "cz", "ear_clip", "other"]
+        }
+      }
+    },
+    "raw_data_uri": {
+      "type": "string",
+      "format": "uri",
+      "description": "URI to the raw EEG file (CSV, EDF, etc.). Local file paths are allowed for offline deployments."
+    },
+    "raw_data_format": {
+      "type": "string",
+      "enum": ["csv", "edf", "bdf", "fif", "parquet"]
+    },
+    "qc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "effective_sample_rate_pct", "artifact_free_proportion", "channel_resistance"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "effective_sample_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "dropped_samples_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "artifact_free_proportion": { "type": "number", "minimum": 0, "maximum": 1 },
+        "channel_resistance": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["channel", "rating"],
+            "properties": {
+              "channel": { "type": "string" },
+              "resistance_kohm": { "type": "number", "minimum": 0 },
+              "rating": { "type": "string", "enum": ["green", "yellow", "red"] }
+            }
+          }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "biomarkers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iapf_hz", "cognitive_load", "stress_index", "relaxation", "preparedness_score", "verdict"],
+      "properties": {
+        "iapf_hz": {
+          "type": ["number", "null"],
+          "minimum": 5.0,
+          "maximum": 14.0,
+          "description": "Individual Alpha Peak Frequency in Hz. Null if not reliably estimable."
+        },
+        "cognitive_load": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "stress_index": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "relaxation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "preparedness_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["ready_to_learn", "good_to_go", "take_it_easy", "time_for_a_break"]
+        },
+        "band_power": {
+          "type": "object",
+          "description": "Per-channel band powers (μV²) used to compute the biomarkers. Stored for auditability.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "delta": { "type": "number" },
+              "theta": { "type": "number" },
+              "alpha": { "type": "number" },
+              "beta": { "type": "number" },
+              "gamma": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "analyzed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When biomarkers were computed. Distinct from started_at for offline pipelines."
+    },
+    "analyzer_version": {
+      "type": "string",
+      "description": "Version of the analysis implementation that produced these biomarkers."
+    }
+  }
+}

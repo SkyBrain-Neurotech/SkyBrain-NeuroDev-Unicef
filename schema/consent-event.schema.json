@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SkyBrain-Neurotech/SkyBrain-NeuroDev-Unicef/schema/consent-event.schema.json",
+  "title": "Consent Event",
+  "description": "A single consent event for one child: an initial grant, an update, or a revocation. See CONSENT_FLOW.md for the workflow these records represent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "consent_id",
+    "child_id",
+    "event_type",
+    "parent_relationship",
+    "signed_at",
+    "signed_method",
+    "language_version",
+    "purposes_granted",
+    "expires_at",
+    "witness_id"
+  ],
+  "properties": {
+    "consent_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "child_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": ["grant", "update", "revoke"],
+      "description": "'grant' is initial consent. 'update' is a re-consent or purpose change. 'revoke' is a withdrawal."
+    },
+    "previous_consent_id": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "For 'update' and 'revoke' events, the consent_id this event modifies."
+    },
+    "parent_name_hash": {
+      "type": "string",
+      "description": "One-way hash of the parent's name. The cleartext name lives only on the signed paper / scanned image, NOT in the data system."
+    },
+    "parent_relationship": {
+      "type": "string",
+      "enum": ["mother", "father", "legal_guardian", "other"]
+    },
+    "parent_contact_hash": {
+      "type": "string",
+      "description": "Hash of the contact channel (phone or email). Cleartext lives only on the consent form for revocation use."
+    },
+    "signed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "signed_method": {
+      "type": "string",
+      "enum": ["wet_signature", "digital_signature", "thumb_print", "verbal_witnessed"]
+    },
+    "language_version": {
+      "type": "string",
+      "description": "Identifier of the consent form text the parent saw. Example: 'en-IN-v1.0', 'hi-IN-v1.0'. Required for audit reproducibility."
+    },
+    "purposes_granted": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "operational",
+          "longitudinal",
+          "research_local",
+          "research_shared",
+          "cross_border",
+          "photo_video"
+        ]
+      },
+      "description": "List of purposes the parent has explicitly opted into. 'operational' is required to enroll."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Maximum 1 year from signed_at."
+    },
+    "revoked_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Set on a revoke event. Null otherwise."
+    },
+    "revocation_reason": {
+      "type": ["string", "null"],
+      "maxLength": 500,
+      "description": "Optional free-text reason from the parent. Not required."
+    },
+    "revocation_channel": {
+      "type": ["string", "null"],
+      "enum": ["in_person", "phone", "written", null]
+    },
+    "witness_id": {
+      "type": "string",
+      "description": "Operator identifier who witnessed the signature."
+    },
+    "witness_signature_hash": {
+      "type": "string",
+      "description": "Hash of the operator's signed identifier — used to detect tampering."
+    },
+    "signed_form_uri": {
+      "type": "string",
+      "format": "uri",
+      "description": "URI to the scanned/photographed signed form, encrypted at rest. Optional only if signed_method is digital."
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "event_type": { "const": "revoke" } } },
+      "then": { "required": ["revoked_at", "revocation_channel"] }
+    },
+    {
+      "if": { "properties": { "event_type": { "enum": ["update", "revoke"] } } },
+      "then": { "required": ["previous_consent_id"] }
+    }
+  ]
+}

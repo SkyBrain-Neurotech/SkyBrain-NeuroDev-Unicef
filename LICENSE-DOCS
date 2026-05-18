@@ -1,0 +1,46 @@
+Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 SkyBrain Neurotech Pvt. Ltd.
+
+The documentation files in this repository — including but not limited to README.md,
+PROTOCOL.md, BIOMARKERS.md, CONSENT_FLOW.md, CONTRIBUTING.md, and all Markdown files
+inside subdirectories — are licensed under the Creative Commons Attribution 4.0
+International License.
+
+You are free to:
+
+  • Share — copy and redistribute the material in any medium or format
+  • Adapt — remix, transform, and build upon the material for any purpose,
+    including commercially
+
+Under the following terms:
+
+  • Attribution — You must give appropriate credit, provide a link to the
+    license, and indicate if changes were made. You may do so in any reasonable
+    manner, but not in any way that suggests the licensor endorses you or your
+    use.
+
+  • No additional restrictions — You may not apply legal terms or technological
+    measures that legally restrict others from doing anything the license permits.
+
+Notices:
+
+  • You do not have to comply with the license for elements of the material in
+    the public domain or where your use is permitted by an applicable exception
+    or limitation.
+
+  • No warranties are given. The license may not give you all of the permissions
+    necessary for your intended use. For example, other rights such as publicity,
+    privacy, or moral rights may limit how you use the material.
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Suggested attribution string:
+
+  "Based on the SkyBrain NeuroDev blueprint, © 2026 SkyBrain Neurotech,
+   licensed under CC BY 4.0.
+   https://github.com/SkyBrain-Neurotech/SkyBrain-NeuroDev-Unicef"
+
+Note on scope: the source code files in `reference-implementation/`,
+`brainflow-example/`, and the JSON schema files in `schema/` are NOT covered by this
+license — they are licensed under the Apache License 2.0 (see LICENSE).

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SkyBrain-Neurotech/SkyBrain-NeuroDev-Unicef/schema/wellness-log.schema.json",
+  "title": "Wellness Log",
+  "description": "Three-question pre-session log of the child's general state. Captured before every EEG session and stored as a covariate. See PROTOCOL.md §4.2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "wellness_log_id",
+    "child_id",
+    "site_id",
+    "recorded_at",
+    "operator_id",
+    "sleep",
+    "food",
+    "mood"
+  ],
+  "properties": {
+    "wellness_log_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "child_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "site_id": {
+      "type": "string"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "operator_id": {
+      "type": "string"
+    },
+    "sleep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["yes", "no", "unknown"],
+          "description": "Answer to: 'Did the child sleep at least 8 hours last night?'"
+        },
+        "estimated_hours": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 16
+        }
+      }
+    },
+    "food": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["yes", "no", "unknown"],
+          "description": "Answer to: 'Has the child eaten in the last 3 hours?'"
+        },
+        "last_meal_hours_ago": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24
+        }
+      }
+    },
+    "mood": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["cheerful", "quiet", "upset"],
+          "description": "Operator's assessment of the child's mood right now."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "gating_decision": {
+      "type": "string",
+      "enum": ["proceed", "proceed_with_caution", "skip_offer_break"],
+      "description": "Auto-computed recommendation. 'skip_offer_break' is mandatory if mood=upset OR (sleep=no AND food=no)."
+    },
+    "operator_override": {
+      "type": "boolean",
+      "default": false,
+      "description": "True if the operator chose to proceed despite a 'skip_offer_break' recommendation. This must be reviewable."
+    },
+    "override_reason": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "illness_flag": {
+      "type": "boolean",
+      "default": false,
+      "description": "Operator-flagged illness (fever, cough, ear infection, etc.). Often a reason to skip the session."
+    },
+    "medication_flag": {
+      "type": "boolean",
+      "default": false,
+      "description": "Child is on medication today that could affect EEG (stimulants, sedatives, antihistamines). Stored as a flag, not a list, to avoid medical-record sensitivity."
+    }
+  }
+}

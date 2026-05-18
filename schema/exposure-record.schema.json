@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SkyBrain-Neurotech/SkyBrain-NeuroDev-Unicef/schema/exposure-record.schema.json",
+  "title": "Environmental Exposure Record",
+  "description": "Daily environmental exposure for a site (or, where available, a child). Used to align EEG biomarker trajectories with climate/environmental conditions. This is the core data structure for the UNICEF Climate Ventures use case.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "site_id",
+    "date",
+    "source"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "site_id": {
+      "type": "string",
+      "description": "Site this exposure applies to. Almost always site-level; can be child-level if a wearable provided personal exposure data."
+    },
+    "child_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Optional. If present, this exposure is specific to one child rather than the whole site."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the exposure applies to (ISO 8601, YYYY-MM-DD)."
+    },
+    "source": {
+      "type": "string",
+      "description": "Identifier for the data source, e.g. 'imd-pune-station-42', 'openweather-api', 'site-thermometer', 'child-wearable-v2'."
+    },
+    "heat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "temp_max_c": { "type": "number", "minimum": -40, "maximum": 60 },
+        "temp_min_c": { "type": "number", "minimum": -40, "maximum": 60 },
+        "humidity_pct_mean": { "type": "number", "minimum": 0, "maximum": 100 },
+        "heat_index_c": {
+          "type": "number",
+          "description": "NOAA heat index in degrees Celsius (apparent temperature)."
+        },
+        "wbgt_c": {
+          "type": "number",
+          "description": "Wet Bulb Globe Temperature, where measured."
+        }
+      }
+    },
+    "air_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pm25_ugm3_24h_mean": { "type": "number", "minimum": 0 },
+        "pm10_ugm3_24h_mean": { "type": "number", "minimum": 0 },
+        "no2_ppb_24h_mean": { "type": "number", "minimum": 0 },
+        "o3_ppb_8h_max": { "type": "number", "minimum": 0 },
+        "aqi": { "type": "number", "minimum": 0, "maximum": 500 }
+      }
+    },
+    "noise": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "leq_db_school_hours": {
+          "type": "number",
+          "description": "Equivalent continuous sound level in dB during school hours."
+        }
+      }
+    },
+    "water": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "type": "string",
+          "enum": ["safe", "limited", "unavailable"]
+        },
+        "outage_hours": { "type": "number", "minimum": 0, "maximum": 24 }
+      }
+    },
+    "power": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outage_hours": { "type": "number", "minimum": 0, "maximum": 24 }
+      }
+    },
+    "displacement": {
+      "type": "object",
+      "description": "Whether the child / community is displaced (flood, fire, migration). Optional.",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["stable", "temporary_relocation", "displaced", "returned"]
+        },
+        "days_in_current_status": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Free-text notes from operator about unusual environmental events (e.g. 'school closed for heat advisory')."
+    }
+  }
+}

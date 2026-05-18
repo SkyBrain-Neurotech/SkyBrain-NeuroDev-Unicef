@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SkyBrain-Neurotech/SkyBrain-NeuroDev-Unicef/schema/child-profile.schema.json",
+  "title": "Child Profile",
+  "description": "Pseudonymous profile of a child enrolled in a NeuroDev screening program. Personal-identifying information (full name, address) is NEVER stored here; it lives only on the consent form, off-system. The child_id is a UUID that links to consent, sessions, exposures, and wellness logs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "child_id",
+    "site_id",
+    "age_months",
+    "sex_at_birth",
+    "enrolled_at",
+    "consent_active"
+  ],
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique pseudonymous identifier. Never contains the child's real name or any direct identifier."
+    },
+    "site_id": {
+      "type": "string",
+      "description": "Identifier for the preschool, anganwadi, or program site. Required for multi-site analysis and access control."
+    },
+    "classroom_id": {
+      "type": "string",
+      "description": "Optional grouping within a site. Useful for cohort effects."
+    },
+    "age_months": {
+      "type": "integer",
+      "minimum": 24,
+      "maximum": 84,
+      "description": "Age in completed months at enrollment. Range covers 2y-7y."
+    },
+    "sex_at_birth": {
+      "type": "string",
+      "enum": ["female", "male", "intersex", "prefer_not_to_say"],
+      "description": "Sex recorded at birth, only if relevant to local analysis and consented to. Optional in practice."
+    },
+    "preferred_language": {
+      "type": "string",
+      "description": "BCP-47 language tag for the child's primary language, used for operator scripts. Example: 'hi-IN', 'bn-IN', 'en-IN'."
+    },
+    "enrolled_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the child was enrolled in the program."
+    },
+    "consent_active": {
+      "type": "boolean",
+      "description": "Cached flag for the current consent state. Authoritative source is the most recent consent-event record."
+    },
+    "wellness_baseline": {
+      "type": "object",
+      "description": "Optional baseline wellness data captured at enrollment.",
+      "additionalProperties": false,
+      "properties": {
+        "height_cm": { "type": "number", "minimum": 50, "maximum": 150 },
+        "weight_kg": { "type": "number", "minimum": 5, "maximum": 50 },
+        "head_circumference_cm": { "type": "number", "minimum": 35, "maximum": 60 }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Operator notes. MUST NOT contain identifying information."
+    }
+  }
+}
